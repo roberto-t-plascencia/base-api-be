@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alphahub-api
+  namespace: qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alphahub-api
+  template:
+    metadata:
+      labels:
+        app: alphahub-api
+        azure.workload.identity/use: "true"
+      annotations:
+        azure.workload.identity/client-id: "280e526c-09e2-4ef3-8466-700e76e2e3cc"
+    spec:
+      serviceAccountName: alphahub-api
+      containers:
+        - name: alphahub-api
+          image: alphahubacr.azurecr.io/alpha-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: NODE_ENV
+              value: "qa"
+            - name: KEYVAULT_URI
+              value: "https://alphahub-kv-w2-qa.vault.azure.net/"
+            - name: AZURE_CLIENT_ID
+              value: "280e526c-09e2-4ef3-8466-700e76e2e3cc"

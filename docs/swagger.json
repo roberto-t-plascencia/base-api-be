@@ -1,0 +1,3905 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Alpha-Hub API",
+    "description": "Alpha Hub backend functionality will be accessed via this API",
+    "contact": {
+      "name": "API Support",
+      "email": "support@alphahub.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local Development server"
+    },
+    {
+      "url": "http://20.252.102.133:5000",
+      "description": "AKS Dev server"
+    },
+    {
+      "url": "http://20.115.168.32:5000",
+      "description": "AKS QA server"
+    },
+    {
+      "url": "http://20.115.168.120:5000",
+      "description": "AKS Staging server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Home",
+      "description": "Operations related to Home"
+    },
+    {
+      "name": "Auth",
+      "description": "Operations related to Authentication"
+    },
+    {
+      "name": "Profile",
+      "description": "Operations related to Profile"
+    },
+    {
+      "name": "Messaging",
+      "description": "Operations related to Messaging (Sendbird)"
+    },
+    {
+      "name": "Users",
+      "description": "Operations related to Users"
+    },
+    {
+      "name": "Issuer",
+      "description": "Operations related to Issuers and capital raising"
+    },
+    {
+      "name": "Allocator",
+      "description": "Operations related to Allocators and investments"
+    },
+    {
+      "name": "Deals",
+      "description": "Operations related to Deal management"
+    },
+    {
+      "name": "Matching",
+      "description": "Operations related to deal\u2013portfolio matching and Elasticsearch-based searches"
+    },
+    {
+      "name": "Blockchain",
+      "description": "Endpoints for blockchain-based deal tokenization, commitments, balances, and transfers"
+    },
+    {
+      "name": "Bulk Upload",
+      "description": "Endpoints for bulk uploading data via CSV files"
+    }
+  ],
+  "schemes": [
+    "http"
+  ],
+  "basePath": "/",
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/home": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "description": "Basic health/home endpoint",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Step 1: Register user and send 6-digit verification code to email",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "firstName",
+                "lastName",
+                "companyName",
+                "email",
+                "password",
+                "confirmPassword"
+              ],
+              "properties": {
+                "firstName": {
+                  "example": "Haritha"
+                },
+                "lastName": {
+                  "example": "Reddy"
+                },
+                "companyName": {
+                  "example": "Alpha-Hub"
+                },
+                "email": {
+                  "example": "haritha@example.com"
+                },
+                "password": {
+                  "example": "Password@123"
+                },
+                "confirmPassword": {
+                  "example": "Password@123"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Verification code sent to email"
+          },
+          "400": {
+            "description": "Missing or invalid data"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/auth/verify-code": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Step 2: Verify email using 6-digit code received via email",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "code"
+              ],
+              "properties": {
+                "email": {
+                  "example": "haritha@example.com"
+                },
+                "code": {
+                  "example": "123456"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Code verified successfully"
+          },
+          "400": {
+            "description": "Invalid or expired code"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/api/auth/update-user-details": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Step 3: After verification, update userType and investmentType",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "userType",
+                "investmentType"
+              ],
+              "properties": {
+                "email": {
+                  "example": "haritha@example.com"
+                },
+                "userType": {
+                  "example": "Allocator"
+                },
+                "investmentType": {
+                  "example": "Equity"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User details updated successfully"
+          },
+          "400": {
+            "description": "Missing fields or not verified yet"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Step 4: Login after successful verification and profile completion",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "password"
+              ],
+              "properties": {
+                "email": {
+                  "example": "haritha@example.com"
+                },
+                "password": {
+                  "example": "Password@123"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Login successful"
+          },
+          "400": {
+            "description": "Invalid credentials"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Logout user",
+        "responses": {
+          "200": {
+            "description": "Logged out successfully"
+          }
+        }
+      }
+    },
+    "/api/auth/send-code": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Resend verification or password reset code",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "purpose"
+              ],
+              "properties": {
+                "email": {
+                  "example": "haritha@example.com"
+                },
+                "purpose": {
+                  "example": "verify"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Code sent or logged in dev mode"
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Reset password using email and code",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "code",
+                "newPassword"
+              ],
+              "properties": {
+                "email": {
+                  "example": "haritha@example.com"
+                },
+                "code": {
+                  "example": "123456"
+                },
+                "newPassword": {
+                  "example": "NewPass@123"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Password reset successful"
+          }
+        }
+      }
+    },
+    "/api/auth/change-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Change password (for logged-in users)",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "currentPassword",
+                "newPassword",
+                "confirmNewPassword"
+              ],
+              "properties": {
+                "currentPassword": {
+                  "example": "OldPass@123"
+                },
+                "newPassword": {
+                  "example": "NewPass@123"
+                },
+                "confirmNewPassword": {
+                  "example": "NewPass@123"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Password changed successfully"
+          },
+          "400": {
+            "description": "Invalid or mismatched passwords"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/auth/resend-verify-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Resend email verification link (optional)",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "email"
+              ],
+              "properties": {
+                "email": {
+                  "example": "haritha@example.com"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verification email resent"
+          },
+          "400": {
+            "description": "Already verified"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/api/profiles/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "description": "Retrieve profile info",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "description": "Update or create profile info",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "allocator_id": {
+                  "example": "any"
+                },
+                "investment_type": {
+                  "example": "any"
+                },
+                "geographic_focus": {
+                  "example": "any"
+                },
+                "target_industry": {
+                  "example": "any"
+                },
+                "investment_min_size": {
+                  "example": "any"
+                },
+                "investment_max_size": {
+                  "example": "any"
+                },
+                "employee_min_range": {
+                  "example": "any"
+                },
+                "employee_max_range": {
+                  "example": "any"
+                },
+                "investment_thesis": {
+                  "example": "any"
+                },
+                "preferences": {
+                  "example": "any"
+                },
+                "deal_execution": {
+                  "example": "any"
+                },
+                "investment_timeline": {
+                  "example": "any"
+                },
+                "follow_on_capacity": {
+                  "example": "any"
+                },
+                "value_add_capabilities": {
+                  "example": "any"
+                },
+                "preferred_contact_method": {
+                  "example": "any"
+                },
+                "intro_message_tone": {
+                  "example": "any"
+                },
+                "info_sharing_level": {
+                  "example": "any"
+                },
+                "response_handling": {
+                  "example": "any"
+                },
+                "geographic_exclusion": {
+                  "example": "any"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/profiles": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "description": "Retrieve a mockup Profile",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "description": "Update mockup Profile",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/sendbird/users/{id}": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "description": "Create or update a Sendbird user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/sendbird/users/{id}/session": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "description": "Create a Sendbird user session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/sendbird/messaging/{id}": {
+      "post": {
+        "tags": [
+          "Messaging"
+        ],
+        "description": "Send or manage a Sendbird message/channel action",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/issuer/onboarding": {
+      "put": {
+        "tags": [
+          "Issuer"
+        ],
+        "description": "Update the issuer\u2019s onboarding progress step-by-step.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "step",
+                "data"
+              ],
+              "properties": {
+                "step": {
+                  "example": 3
+                },
+                "data": {
+                  "example": {
+                    "aboutUs": "We provide credit risk analytics.",
+                    "mission": "To democratize access to private credit."
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Onboarding updated successfully."
+          },
+          "500": {
+            "description": "Server error."
+          }
+        }
+      }
+    },
+    "/api/issuer/documents": {
+      "post": {
+        "tags": [
+          "Issuer"
+        ],
+        "description": "Upload one or more issuer documents (e.g., pitch deck, financial reports).",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "documents"
+              ],
+              "properties": {
+                "documents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "example": "Financials_Q1.pdf"
+                      },
+                      "url": {
+                        "example": "https://example.com/financials.pdf"
+                      },
+                      "isPublic": {
+                        "example": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documents uploaded successfully."
+          },
+          "403": {
+            "description": "Issuer profile required."
+          },
+          "500": {
+            "description": "Server error."
+          }
+        }
+      }
+    },
+    "/api/issuer/documents/visibility": {
+      "put": {
+        "tags": [
+          "Issuer"
+        ],
+        "description": "Change visibility (public/private) for an existing document.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "documentId",
+                "isPublic"
+              ],
+              "properties": {
+                "documentId": {
+                  "example": "6532a6c0f81e8c09b5d27c10"
+                },
+                "isPublic": {
+                  "example": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document visibility updated."
+          },
+          "403": {
+            "description": "Issuer profile required."
+          },
+          "404": {
+            "description": "Document not found."
+          },
+          "500": {
+            "description": "Server error."
+          }
+        }
+      }
+    },
+    "/api/issuer/{id}": {
+      "get": {
+        "tags": [
+          "Issuer"
+        ],
+        "summary": "Get issuer by database ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "example": "507f1f77bcf86cd799439011"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issuer retrieved successfully"
+          },
+          "404": {
+            "description": "Issuer not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/allocator/profile": {
+      "get": {
+        "tags": [
+          "Allocator"
+        ],
+        "description": "Retrieve allocator profile information, including linked user data.",
+        "responses": {
+          "200": {
+            "description": "Allocator profile retrieved successfully."
+          },
+          "403": {
+            "description": "Profile not completed yet."
+          },
+          "500": {
+            "description": "Server error."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Allocator"
+        ],
+        "description": "Update allocator profile information or create a new profile if none exists.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "companyName": {
+                  "example": "Alpha Capital Partners"
+                },
+                "companyType": {
+                  "example": "Private Equity"
+                },
+                "yearOfIncorporation": {
+                  "example": 2015
+                },
+                "headquarters": {
+                  "example": "New York, USA"
+                },
+                "investmentPhilosophy": {
+                  "example": "Long-term growth with sustainability focus"
+                },
+                "portfolioComposition": {
+                  "example": [
+                    "Fintech",
+                    "Healthcare"
+                  ]
+                },
+                "teamBackground": {
+                  "example": "Former investment bankers and tech founders"
+                },
+                "investmentTicketSize": {
+                  "example": "500000-2000000"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully."
+          },
+          "500": {
+            "description": "Server error."
+          }
+        }
+      }
+    },
+    "/api/allocator/onboarding": {
+      "put": {
+        "tags": [
+          "Allocator"
+        ],
+        "description": "Update onboarding progress step-by-step during allocator registration.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": [
+                "step",
+                "data"
+              ],
+              "properties": {
+                "step": {
+                  "example": 2
+                },
+                "data": {
+                  "example": {
+                    "legalEntity": "LLC",
+                    "yearOfIncorporation": 2018
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Onboarding progress updated."
+          },
+          "500": {
+            "description": "Server error."
+          }
+        }
+      }
+    },
+    "/api/allocator/{id}": {
+      "get": {
+        "tags": [
+          "Allocator"
+        ],
+        "summary": "Get allocator by database ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "example": "507f1f77bcf86cd799439011"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Allocator retrieved successfully"
+          },
+          "404": {
+            "description": "Allocator not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/api/matching/match-deals-to-portfolio": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Match all available deals to a portfolio",
+        "description": "Matches all active deals against a given portfolio using Elasticsearch filters.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Portfolio ID and optional matching filters",
+            "schema": {
+              "type": "object",
+              "required": [
+                "portfolioId"
+              ],
+              "properties": {
+                "portfolioId": {
+                  "type": "string",
+                  "example": "65b2aef45c8d1c0a9f2a56d1"
+                },
+                "filters": {
+                  "type": "object",
+                  "example": {
+                    "sector": "Fintech",
+                    "region": "North America",
+                    "dealStage": "Series A"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deals matched successfully"
+          },
+          "400": {
+            "description": "Missing or invalid data"
+          },
+          "500": {
+            "description": "Server error or Elasticsearch query failure"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/match-portfolio-to-deal": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Match a single deal to investor portfolios",
+        "description": "Matches a deal against multiple investor portfolios using Elasticsearch criteria.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Deal ID and optional portfolio filters",
+            "schema": {
+              "type": "object",
+              "required": [
+                "dealId"
+              ],
+              "properties": {
+                "dealId": {
+                  "type": "string",
+                  "example": "65b2aef45c8d1c0a9f2a56e9"
+                },
+                "filters": {
+                  "type": "object",
+                  "example": {
+                    "investmentType": "Equity",
+                    "region": "Europe",
+                    "sector": "Technology"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matched portfolios returned successfully"
+          },
+          "400": {
+            "description": "Missing or invalid dealId"
+          },
+          "500": {
+            "description": "Server error or Elasticsearch query failure"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/search-deals-with-criteria": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Search deals dynamically using multiple filters",
+        "description": "Performs an ad-hoc Elasticsearch query based on custom filters.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Dynamic search filters for deals",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "sector": {
+                  "type": "string",
+                  "example": "Healthcare"
+                },
+                "industry": {
+                  "type": "string",
+                  "example": "Biotech"
+                },
+                "instrumentType": {
+                  "type": "string",
+                  "example": "Equity"
+                },
+                "dealStage": {
+                  "type": "string",
+                  "example": "Seed"
+                },
+                "minAmount": {
+                  "type": "integer",
+                  "example": 50000
+                },
+                "maxAmount": {
+                  "type": "integer",
+                  "example": 5000000
+                },
+                "region": {
+                  "type": "string",
+                  "example": "North America"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching deals retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid filter format"
+          },
+          "500": {
+            "description": "Server error or Elasticsearch query failure"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/match-issuers-to-allocator": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Match issuers to an allocator",
+        "description": "Find all issuers matching an allocator's investment criteria using the 8-criteria scoring system: Sector, Industry, Deal Stage, Investment Instrument, Regions, Geography Preference, Ticket Size, and Investment Horizon.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "allocatorId"
+              ],
+              "properties": {
+                "allocatorId": {
+                  "type": "string",
+                  "description": "The allocator's allocatorId (not MongoDB _id)",
+                  "example": "ALLOC-001"
+                },
+                "minScore": {
+                  "type": "number",
+                  "description": "Minimum ES match score (0 = no minimum)",
+                  "default": 0,
+                  "example": 0
+                },
+                "maxResults": {
+                  "type": "integer",
+                  "description": "Maximum number of matches to return",
+                  "default": 100,
+                  "example": 100
+                },
+                "includePartialMatches": {
+                  "type": "boolean",
+                  "description": "Include issuers that only partially match criteria",
+                  "default": true,
+                  "example": true
+                },
+                "filters": {
+                  "type": "array",
+                  "description": "Additional post-query filters applied to MongoDB results",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "description": "Field path (supports dot notation)",
+                        "example": "headquarters.country"
+                      },
+                      "operator": {
+                        "type": "string",
+                        "enum": ["equals", "not_equals", "contains", "not_contains", "in", "not_in", "array_contains_any", "array_contains_all", "gte", "lte", "gt", "lt", "range", "exists", "regex"],
+                        "example": "equals"
+                      },
+                      "value": {
+                        "description": "Value to compare against",
+                        "example": "United States"
+                      }
+                    }
+                  },
+                  "example": [
+                    { "field": "operatingStatus", "operator": "equals", "value": "active" },
+                    { "field": "sector", "operator": "array_contains_any", "value": ["Healthcare", "Information Technology"] }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matches retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "allocatorId": { "type": "string" },
+                "allocatorName": { "type": "string" },
+                "totalMatches": { "type": "integer" },
+                "matches": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "score": { "type": "number" },
+                      "issuer": { "type": "object" },
+                      "matchExplanation": {
+                        "type": "object",
+                        "properties": {
+                          "strongMatches": { "type": "array", "items": { "type": "string" } },
+                          "goodMatches": { "type": "array", "items": { "type": "string" } },
+                          "weakMatches": { "type": "array", "items": { "type": "string" } }
+                        }
+                      }
+                    }
+                  }
+                },
+                "filters": { "type": "object", "description": "Active allocator criteria used for matching" },
+                "appliedFilters": { "type": "array", "description": "Post-query filters that were applied" },
+                "timestamp": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "400": {
+            "description": "Allocator ID missing"
+          },
+          "404": {
+            "description": "Allocator not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/match-allocators-to-issuer": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Match allocators to an issuer",
+        "description": "Find all allocators whose investment criteria match an issuer's profile. Optionally override issuer fields with offering-specific values (e.g., dealStage, sector from offering takes precedence).",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "issuerId"
+              ],
+              "properties": {
+                "issuerId": {
+                  "type": "string",
+                  "description": "The issuer's issuerId (not MongoDB _id)",
+                  "example": "ISS-001"
+                },
+                "offerId": {
+                  "type": "string",
+                  "description": "Optional offering ID. If provided, offering fields override issuer fields for matching (dealStage, sector, instrumentType, totalRaiseAmount)",
+                  "example": "65b2aef45c8d1c0a9f2a56f3"
+                },
+                "minScore": {
+                  "type": "number",
+                  "description": "Minimum ES match score (0 = no minimum)",
+                  "default": 0,
+                  "example": 0
+                },
+                "maxResults": {
+                  "type": "integer",
+                  "description": "Maximum number of matches to return",
+                  "default": 50,
+                  "example": 50
+                },
+                "filters": {
+                  "type": "array",
+                  "description": "Additional post-query filters applied to MongoDB results",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "description": "Field path (supports dot notation)",
+                        "example": "userCategory"
+                      },
+                      "operator": {
+                        "type": "string",
+                        "enum": ["equals", "not_equals", "contains", "not_contains", "in", "not_in", "array_contains_any", "array_contains_all", "gte", "lte", "gt", "lt", "range", "exists", "regex"],
+                        "example": "in"
+                      },
+                      "value": {
+                        "description": "Value to compare against",
+                        "example": ["Venture Capital", "Private Equity"]
+                      }
+                    }
+                  },
+                  "example": [
+                    { "field": "activelyInvesting", "operator": "equals", "value": true },
+                    { "field": "dryPowder", "operator": "gte", "value": 1000000 }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Allocators matched successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "issuerId": { "type": "string" },
+                "issuerName": { "type": "string" },
+                "offeringId": { "type": "string", "description": "Present if offerId was provided" },
+                "totalMatches": { "type": "integer" },
+                "matches": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "score": { "type": "number" },
+                      "allocator": { "type": "object" },
+                      "matchExplanation": {
+                        "type": "object",
+                        "properties": {
+                          "strongMatches": { "type": "array", "items": { "type": "string" } },
+                          "goodMatches": { "type": "array", "items": { "type": "string" } },
+                          "weakMatches": { "type": "array", "items": { "type": "string" } },
+                          "offeringOverrides": { "type": "array", "items": { "type": "string" }, "description": "Fields where offering value was used instead of issuer" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "appliedFilters": { "type": "array" },
+                "timestamp": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "400": {
+            "description": "Issuer ID missing or offering doesn't belong to issuer"
+          },
+          "404": {
+            "description": "Issuer or Offering not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/search-issuers": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Ad-hoc issuer search with criteria",
+        "description": "Search issuers using custom criteria. If no criteria provided, returns all issuers. Uses the 8-criteria matching system: Sector, Industry, Deal Stage, Investment Instrument, Regions, Geography Preference, Ticket Size, Investment Horizon.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "criteria": {
+                  "type": "object",
+                  "description": "Search criteria matching issuer fields",
+                  "properties": {
+                    "sector": {
+                      "type": "array",
+                      "description": "GICS Level 1 sectors",
+                      "items": { "type": "string" },
+                      "example": ["Information Technology", "Healthcare"]
+                    },
+                    "industry": {
+                      "type": "array",
+                      "description": "GICS Level 2 industry groups",
+                      "items": { "type": "string" },
+                      "example": ["Software & Services", "Pharmaceuticals, Biotechnology & Life Sciences"]
+                    },
+                    "dealStage": {
+                      "type": "array",
+                      "description": "Funding stages",
+                      "items": { "type": "string" },
+                      "example": ["Series A", "Series B", "Growth"]
+                    },
+                    "investmentInstrument": {
+                      "type": "array",
+                      "description": "Investment instrument types",
+                      "items": { "type": "string" },
+                      "example": ["Equity", "Convertible Note", "SAFE"]
+                    },
+                    "regions": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "example": ["USA", "Europe"]
+                    },
+                    "headquarters": {
+                      "type": "object",
+                      "properties": {
+                        "country": { "type": "string", "example": "United States" },
+                        "continent": { "type": "string", "example": "North America" }
+                      }
+                    },
+                    "investmentHorizon": {
+                      "type": "string",
+                      "enum": ["Short-term (<3 yrs)", "Medium (3-7 yrs)", "Long (>7 yrs)", "Evergreen"],
+                      "example": "Medium (3-7 yrs)"
+                    },
+                    "targetRaiseAmount": {
+                      "type": "object",
+                      "properties": {
+                        "min": { "type": "number", "example": 1000000 },
+                        "max": { "type": "number", "example": 10000000 }
+                      }
+                    }
+                  },
+                  "example": {
+                    "sector": ["Information Technology"],
+                    "dealStage": ["Series A", "Series B"],
+                    "regions": ["USA"]
+                  }
+                },
+                "minScore": {
+                  "type": "number",
+                  "default": 0.3,
+                  "example": 0.3
+                },
+                "maxResults": {
+                  "type": "integer",
+                  "default": 100,
+                  "example": 100
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issuers retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean" },
+                "totalResults": { "type": "integer" },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "score": { "type": "number" },
+                      "issuer": { "type": "object" }
+                    }
+                  }
+                },
+                "appliedCriteria": { "type": "object" },
+                "timestamp": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid criteria"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/search-allocators": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Ad-hoc allocator search with criteria",
+        "description": "Search allocators using custom criteria. If no criteria provided, returns all allocators. Searches based on allocator investment preferences.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "criteria": {
+                  "type": "object",
+                  "description": "Search criteria matching allocator preference fields",
+                  "properties": {
+                    "sectors": {
+                      "type": "array",
+                      "description": "GICS Level 1 sectors the allocator invests in",
+                      "items": { "type": "string" },
+                      "example": ["Healthcare", "Information Technology"]
+                    },
+                    "industries": {
+                      "type": "array",
+                      "description": "Target industries",
+                      "items": { "type": "string" },
+                      "example": ["Software & Services", "Pharmaceuticals, Biotechnology & Life Sciences"]
+                    },
+                    "targetIndustry": {
+                      "type": "array",
+                      "description": "Alternative industry targeting field",
+                      "items": { "type": "string" }
+                    },
+                    "dealStage": {
+                      "type": "array",
+                      "description": "Preferred funding stages",
+                      "items": { "type": "string" },
+                      "example": ["Seed", "Series A", "Series B"]
+                    },
+                    "investmentInstrument": {
+                      "type": "array",
+                      "description": "Preferred investment instruments",
+                      "items": { "type": "string" },
+                      "example": ["Equity", "Convertible Note"]
+                    },
+                    "regions": {
+                      "type": "array",
+                      "description": "Geographic regions of interest",
+                      "items": { "type": "string" },
+                      "example": ["USA", "Europe", "Asia"]
+                    },
+                    "geographicFocusCountry": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "example": ["United States", "United Kingdom", "Germany"]
+                    },
+                    "geographicFocusContinent": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "example": ["North America", "Europe"]
+                    },
+                    "investmentTicketSize": {
+                      "type": "object",
+                      "description": "Investment ticket size range",
+                      "properties": {
+                        "min": { "type": "number", "example": 100000 },
+                        "max": { "type": "number", "example": 5000000 }
+                      }
+                    },
+                    "investmentHorizon": {
+                      "type": "string",
+                      "enum": ["Short-term (<3 yrs)", "Medium (3-7 yrs)", "Long (>7 yrs)", "Evergreen"],
+                      "example": "Medium (3-7 yrs)"
+                    },
+                    "userCategory": {
+                      "type": "string",
+                      "description": "Allocator type",
+                      "example": "Venture Capital"
+                    },
+                    "activelyInvesting": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  },
+                  "example": {
+                    "sectors": ["Healthcare", "Information Technology"],
+                    "dealStage": ["Series A", "Series B"],
+                    "regions": ["USA", "Europe"],
+                    "activelyInvesting": true
+                  }
+                },
+                "minScore": {
+                  "type": "number",
+                  "default": 0.3,
+                  "example": 0.3
+                },
+                "maxResults": {
+                  "type": "integer",
+                  "default": 100,
+                  "example": 100
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Allocators retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean" },
+                "totalResults": { "type": "integer" },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "score": { "type": "number" },
+                      "allocator": { "type": "object" }
+                    }
+                  }
+                },
+                "appliedCriteria": { "type": "object" },
+                "timestamp": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter format"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/health": {
+      "get": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Check Elasticsearch health status",
+        "description": "Verifies the health and status of the connected Elasticsearch cluster.",
+        "responses": {
+          "200": {
+            "description": "Cluster is healthy and reachable"
+          },
+          "500": {
+            "description": "Cluster not reachable or degraded"
+          }
+        }
+      }
+    },
+    "/api/matching/stats": {
+      "get": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Retrieve matching statistics for an allocator or issuer",
+        "description": "Fetches aggregated statistics (e.g., top sectors, match counts) from Elasticsearch.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "type": "string",
+            "required": false,
+            "description": "Optional user ID to filter the matching stats",
+            "example": "6532a6c0f81e8c09b5d27c10"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching statistics returned successfully"
+          },
+          "401": {
+            "description": "Unauthorized - missing or invalid token"
+          },
+          "500": {
+            "description": "Server error while retrieving stats"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/search-issuers-with-offering": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Search issuers with active offerings (authenticated allocator)",
+        "description": "Returns issuers that have at least one active offering, matched against the authenticated allocator's criteria. Requires authentication - uses req.user.id to find the allocator profile.",
+        "responses": {
+          "200": {
+            "description": "Issuers with offerings retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean" },
+                "allocatorId": { "type": "string" },
+                "issuers": {
+                  "type": "array",
+                  "description": "All issuers with active offerings (with embedded offerings array)",
+                  "items": { "type": "object" }
+                },
+                "matches": {
+                  "type": "array",
+                  "description": "Issuers scored and matched against allocator criteria",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "score": { "type": "number" },
+                      "issuer": { "type": "object" },
+                      "matchExplanation": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Allocator profile not found for authenticated user"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/bulk-sync-issuers": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Bulk sync issuers to Elasticsearch",
+        "description": "Syncs all issuers (with their offerings) to Elasticsearch. Used for initial setup, migrations, or full index refresh. Temporarily disables auto-sync during operation.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "description": "Maximum number of issuers to sync",
+                  "default": 100,
+                  "example": 100
+                },
+                "skip": {
+                  "type": "integer",
+                  "description": "Number of issuers to skip (for pagination)",
+                  "default": 0,
+                  "example": 0
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bulk sync completed",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean" },
+                "message": { "type": "string" },
+                "totalProcessed": { "type": "integer" },
+                "totalSynced": { "type": "integer" },
+                "totalErrors": { "type": "integer" },
+                "errors": {
+                  "type": "array",
+                  "description": "First 10 errors if any",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "issuerId": { "type": "string" },
+                      "error": { "type": "string" }
+                    }
+                  }
+                },
+                "timestamp": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "500": {
+            "description": "Bulk sync failed"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matching/bulk-sync-allocators": {
+      "post": {
+        "tags": [
+          "Matching"
+        ],
+        "summary": "Bulk sync allocators to Elasticsearch",
+        "description": "Syncs all allocators to Elasticsearch. Used for initial setup, migrations, or full index refresh. Temporarily disables auto-sync during operation.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "description": "Maximum number of allocators to sync",
+                  "default": 100,
+                  "example": 100
+                },
+                "skip": {
+                  "type": "integer",
+                  "description": "Number of allocators to skip (for pagination)",
+                  "default": 0,
+                  "example": 0
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bulk sync completed",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean" },
+                "message": { "type": "string" },
+                "totalProcessed": { "type": "integer" },
+                "totalSynced": { "type": "integer" },
+                "totalErrors": { "type": "integer" },
+                "errors": {
+                  "type": "array",
+                  "description": "First 10 errors if any"
+                },
+                "timestamp": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "500": {
+            "description": "Bulk sync failed"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Create a new user",
+        "description": "Registers a new user in the system by saving their details to MongoDB.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "password",
+                "firstName",
+                "lastName",
+                "companyName"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "example": "Haritha Reddy"
+                },
+                "email": {
+                  "type": "string",
+                  "example": "haritha@example.com"
+                },
+                "password": {
+                  "type": "string",
+                  "example": "Password@123"
+                },
+                "firstName": {
+                  "type": "string",
+                  "example": "Haritha"
+                },
+                "lastName": {
+                  "type": "string",
+                  "example": "Reddy"
+                },
+                "companyName": {
+                  "type": "string",
+                  "example": "Alpha Hub"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "User created successfully",
+            "examples": {
+              "application/json": {
+                "message": "User created successfully",
+                "user": {
+                  "_id": "6532a6c0f81e8c09b5d27c10",
+                  "firstName": "Haritha",
+                  "lastName": "Reddy",
+                  "email": "haritha@example.com",
+                  "companyName": "Alpha Hub"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid fields"
+          },
+          "500": {
+            "description": "Server error while creating user"
+          }
+        }
+      }
+    },
+    "/api/profiles/getuser": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get current authenticated user",
+        "description": "Returns current user's basic information, user type, and onboarding step.",
+        "responses": {
+          "200": {
+            "description": "User retrieved successfully",
+            "examples": {
+              "application/json": {
+                "user": {
+                  "id": "6532a6c0f81e8c09b5d27c10",
+                  "email": "haritha@example.com",
+                  "firstName": "Haritha",
+                  "lastName": "Reddy"
+                },
+                "userType": "allocator",
+                "profileCompleted": true,
+                "currentStep": 3
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/profiles/getprofile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get logged-in user's profile",
+        "description": "Retrieves detailed profile information for the authenticated user.",
+        "responses": {
+          "200": {
+            "description": "Profile retrieved successfully"
+          },
+          "404": {
+            "description": "Profile not found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/profiles/getprofile/{id}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile retrieved successfully"
+          },
+          "404": {
+            "description": "Profile not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/profiles/editprofile": {
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Edit current user's profile",
+        "description": "Updates the authenticated user's profile data.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "companyName": {
+                  "type": "string",
+                  "example": "New Alpha Ventures"
+                },
+                "industry": {
+                  "type": "string",
+                  "example": "Fintech"
+                },
+                "location": {
+                  "type": "string",
+                  "example": "New York, NY"
+                },
+                "registrationStep": {
+                  "type": "integer",
+                  "example": 4
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully"
+          },
+          "404": {
+            "description": "Profile not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/profiles/mock": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Retrieve mock profile data",
+        "responses": {
+          "200": {
+            "description": "Mock profile returned successfully"
+          }
+        }
+      }
+    },
+    "/api/deals": {
+      "post": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "Create a new deal (allocator adds offering to pipeline)",
+        "description": "Called when allocator selects an offering in 'Add to DealFlow' and clicks 'Add Deal'. Creates a new deal document associated with allocator, issuer, and offering.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "allocatorId",
+                "issuerId",
+                "offeringId"
+              ],
+              "properties": {
+                "allocatorId": {
+                  "type": "string",
+                  "example": "65b2aef45c8d1c0a9f2a56a1"
+                },
+                "issuerId": {
+                  "type": "string",
+                  "example": "65b2aef45c8d1c0a9f2a56b2"
+                },
+                "offeringId": {
+                  "type": "string",
+                  "example": "65b2aef45c8d1c0a9f2a56c3"
+                },
+                "committedAmount": {
+                  "type": "number",
+                  "example": 250000
+                },
+                "totalRaiseAmount": {
+                  "type": "number",
+                  "example": 1000000
+                },
+                "alphaIqScore": {
+                  "type": "number",
+                  "example": 82
+                },
+                "matchPercent": {
+                  "type": "number",
+                  "example": 75
+                },
+                "investmentType": {
+                  "type": "string",
+                  "example": "Equity"
+                },
+                "roundStage": {
+                  "type": "string",
+                  "example": "Series A"
+                },
+                "grossMargin": {
+                  "type": "number",
+                  "example": 55
+                },
+                "valuationPreMoney": {
+                  "type": "number",
+                  "example": 5000000
+                },
+                "minimumInvestment": {
+                  "type": "number",
+                  "example": 10000
+                },
+                "sector": {
+                  "type": "string",
+                  "example": "Fintech"
+                },
+                "hqLocation": {
+                  "type": "string",
+                  "example": "New York, USA"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Deal created and added to pipeline"
+          },
+          "400": {
+            "description": "allocatorId, issuerId, or offeringId missing"
+          },
+          "500": {
+            "description": "Server error while creating deal"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/deals/{dealId}": {
+      "put": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "Update a deal (stage, archive, issuer completion data)",
+        "description": "Allows allocator or issuer to update a deal's status, archive it, or provide completion details.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Deal ID to update"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "example": "due_diligence"
+                },
+                "isArchived": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "dealDetails": {
+                  "type": "object",
+                  "example": {
+                    "investmentInstrument": "Equity",
+                    "allocatorName": "Alpha Capital",
+                    "investmentAmount": 100000,
+                    "closingDate": "2025-03-31"
+                  }
+                },
+                "settlementChoice": {
+                  "type": "string",
+                  "example": "digitized_assets_transferred"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deal updated successfully"
+          },
+          "400": {
+            "description": "Invalid status or request"
+          },
+          "404": {
+            "description": "Deal not found"
+          },
+          "500": {
+            "description": "Server error while updating deal"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/deals/board": {
+      "get": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "Get all deals grouped by status for a user",
+        "description": "Retrieves all deals for allocator or issuer, grouped by pipeline stage (screening, due_diligence, completed, etc.).",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "type": "string",
+            "required": true,
+            "description": "Role type: allocator or issuer",
+            "example": "allocator"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "type": "string",
+            "required": true,
+            "description": "Temporary user ID (will use req.user.id in production)",
+            "example": "65b2aef45c8d1c0a9f2a56d1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deals grouped by stage returned successfully"
+          },
+          "400": {
+            "description": "Missing or invalid parameters"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Server error while fetching board"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/deals/{dealId}/remind": {
+      "post": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "Send reminder to allocator",
+        "description": "Issuer triggers a reminder notification to allocator for a specific deal. Limited to 3 reminders per deal, at least 3 days apart.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Unique deal identifier"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reminder sent successfully"
+          },
+          "400": {
+            "description": "Reminder limit reached or too soon"
+          },
+          "404": {
+            "description": "Deal not found"
+          },
+          "500": {
+            "description": "Server error while sending reminder"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/bulkUploader/issuers": {
+      "post": {
+        "tags": [
+          "Bulk Upload"
+        ],
+        "summary": "Bulk upload issuer records",
+        "description": "Uploads multiple issuer documents in a single request. Existing issuers are updated if companyId matches; otherwise new issuers are created.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "data"
+              ],
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "companyId": {
+                        "type": "string",
+                        "example": "ISS-001"
+                      },
+                      "companyName": {
+                        "type": "string",
+                        "example": "FinCore Technologies"
+                      },
+                      "sector": {
+                        "type": "string",
+                        "example": "Fintech"
+                      },
+                      "region": {
+                        "type": "string",
+                        "example": "North America"
+                      },
+                      "email": {
+                        "type": "string",
+                        "example": "ceo@fincore.com"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Upload processed successfully",
+            "examples": {
+              "application/json": {
+                "success": true,
+                "inserted": 90,
+                "updated": 10,
+                "errors": 0,
+                "total": 100
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or missing data array"
+          },
+          "500": {
+            "description": "Server error during bulk upload"
+          }
+        }
+      }
+    },
+    "/api/bulkUploader/allocators": {
+      "post": {
+        "tags": [
+          "Bulk Upload"
+        ],
+        "summary": "Bulk upload allocator records",
+        "description": "Uploads multiple allocator documents in a single request. Existing allocators are updated if allocatorId matches; otherwise new ones are created.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "data"
+              ],
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "allocatorId": {
+                        "type": "string",
+                        "example": "ALLOC-001"
+                      },
+                      "companyName": {
+                        "type": "string",
+                        "example": "Alpha Capital Partners"
+                      },
+                      "investmentType": {
+                        "type": "string",
+                        "example": "Equity"
+                      },
+                      "region": {
+                        "type": "string",
+                        "example": "Europe"
+                      },
+                      "email": {
+                        "type": "string",
+                        "example": "contact@alphacap.com"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Upload processed successfully",
+            "examples": {
+              "application/json": {
+                "success": true,
+                "inserted": 45,
+                "updated": 5,
+                "errors": 2,
+                "total": 52
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or missing data array"
+          },
+          "500": {
+            "description": "Server error during bulk upload"
+          }
+        }
+      }
+    },
+    "/api/bulkUploader/status": {
+      "get": {
+        "tags": [
+          "Bulk Upload"
+        ],
+        "summary": "Retrieve bulk upload status",
+        "description": "Returns the total count of issuers and allocators currently stored in the database.",
+        "responses": {
+          "200": {
+            "description": "Status retrieved successfully",
+            "examples": {
+              "application/json": {
+                "success": true,
+                "counts": {
+                  "issuers": 120,
+                  "allocators": 75
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error retrieving upload status"
+          }
+        }
+      }
+    },
+    "/api/deals/{dealId}/mini": {
+      "get": {
+        "tags": [
+          "Deals"
+        ],
+        "summary": "Get minimal deal payload",
+        "description": "Returns a trimmed version of a deal document, including key investment metrics and identifiers, suitable for compact board or dashboard displays.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Deal ID to retrieve"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mini deal payload returned successfully",
+            "examples": {
+              "application/json": {
+                "message": "Deal mini payload",
+                "deal": {
+                  "_id": "65b2aef45c8d1c0a9f2a56f2",
+                  "status": "screening",
+                  "committedAmount": 250000,
+                  "totalRaiseAmount": 1000000,
+                  "alphaIqScore": 82,
+                  "matchPercent": 75,
+                  "investmentType": "Equity",
+                  "roundStage": "Series A",
+                  "grossMargin": 55,
+                  "valuationPreMoney": 5000000,
+                  "minimumInvestment": 10000,
+                  "sector": "Fintech",
+                  "hqLocation": "New York, USA",
+                  "settlementChoice": "digitized_assets_transferred",
+                  "updateDate": "2025-03-04T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing dealId"
+          },
+          "404": {
+            "description": "Deal not found"
+          },
+          "500": {
+            "description": "Server error retrieving deal"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/health": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Blockchain health check",
+        "description": "Check the health status of blockchain services (identity and transaction services).",
+        "responses": {
+          "200": {
+            "description": "All services healthy"
+          },
+          "503": {
+            "description": "One or more services degraded or unhealthy"
+          }
+        }
+      }
+    },
+    "/api/blockchain/identity/enroll": {
+      "post": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Enroll user with blockchain identity",
+        "description": "Creates or retrieves a blockchain identity for the authenticated user based on their role (issuer/allocator).",
+        "responses": {
+          "200": {
+            "description": "Identity enrolled successfully"
+          },
+          "500": {
+            "description": "Failed to enroll identity"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/offerings/{offeringId}/tokenize": {
+      "post": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Tokenize an offering",
+        "description": "Mint tokens for an offering. Creates blockchain tokens representing ownership shares in the offering.",
+        "parameters": [
+          {
+            "name": "offeringId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The offering ID to tokenize"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "totalTokens",
+                "pricePerToken"
+              ],
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "example": "ALPHA",
+                  "description": "Token symbol (e.g., ALPHA, DEAL1)"
+                },
+                "totalTokens": {
+                  "type": "integer",
+                  "example": 1000000,
+                  "description": "Total number of tokens to mint"
+                },
+                "pricePerToken": {
+                  "type": "number",
+                  "example": 10.5,
+                  "description": "Price per token in USD"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offering tokenized successfully"
+          },
+          "400": {
+            "description": "Missing required fields (symbol, totalTokens, pricePerToken)"
+          },
+          "500": {
+            "description": "Tokenization failed"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/offerings/{offerID}/transactions": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get transactions for an offering",
+        "description": "Retrieves all blockchain transactions associated with a specific offering.",
+        "parameters": [
+          {
+            "name": "offerID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The offering ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transactions retrieved successfully"
+          },
+          "500": {
+            "description": "Failed to retrieve transactions"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/deals/{dealId}/reserve": {
+      "post": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Reserve tokens for a deal",
+        "description": "Reserve tokens when an allocator commits to a deal. Tokens are held until the deal is completed or cancelled.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "amount"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "integer",
+                  "example": 5000,
+                  "description": "Number of tokens to reserve"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tokens reserved successfully"
+          },
+          "400": {
+            "description": "Amount is required"
+          },
+          "500": {
+            "description": "Failed to reserve tokens"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/deals/{dealId}/distribute": {
+      "post": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Distribute tokens to allocator",
+        "description": "Transfer reserved tokens to the allocator when a deal is completed successfully.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tokens distributed successfully"
+          },
+          "500": {
+            "description": "Failed to distribute tokens"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/deals/{dealId}/transactions": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get transactions for a deal",
+        "description": "Retrieves all blockchain transactions associated with a specific deal.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transactions retrieved successfully"
+          },
+          "500": {
+            "description": "Failed to retrieve transactions"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/tokens/{offerID}": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get token details",
+        "description": "Retrieves details about the tokens for a specific offering (symbol, total supply, price, etc.).",
+        "parameters": [
+          {
+            "name": "offerID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The offering ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token details retrieved successfully"
+          },
+          "404": {
+            "description": "Token not found"
+          },
+          "500": {
+            "description": "Failed to retrieve token details"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/balance/{offerID}": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get token balance for current user",
+        "description": "Retrieves the authenticated user's token balance for a specific offering.",
+        "parameters": [
+          {
+            "name": "offerID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The offering ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balance retrieved successfully"
+          },
+          "500": {
+            "description": "Failed to retrieve balance"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/offerings": {
+      "post": {
+        "tags": [
+          "Issuer"
+        ],
+        "summary": "Create a new offering",
+        "description": "Creates a new offering for an issuer. Automatically sets status to 'published' unless another active offering exists.",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "issuerId"
+              ],
+              "properties": {
+                "issuerId": {
+                  "type": "string",
+                  "example": "65b2aef45c8d1c0a9f2a56b2"
+                },
+                "hqLocation": {
+                  "type": "string",
+                  "example": "New York, NY"
+                },
+                "sector": {
+                  "type": "string",
+                  "example": "Fintech"
+                },
+                "industry": {
+                  "type": "string",
+                  "example": "Financial Services"
+                },
+                "roundStage": {
+                  "type": "string",
+                  "example": "Series A"
+                },
+                "investmentType": {
+                  "type": "string",
+                  "example": "Equity"
+                },
+                "totalRaiseAmount": {
+                  "type": "number",
+                  "example": 5000000
+                },
+                "minimumInvestment": {
+                  "type": "number",
+                  "example": 50000
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "published",
+                    "cancelled",
+                    "active",
+                    "completed"
+                  ],
+                  "example": "published"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Offering created (published) and issuer profile updated"
+          },
+          "400": {
+            "description": "Issuer already has an active offering or invalid data"
+          },
+          "500": {
+            "description": "Server error while creating offering"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Issuer"
+        ],
+        "summary": "Retrieve all offerings for an issuer",
+        "parameters": [
+          {
+            "name": "issuerId",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "Issuer ID for which to retrieve offerings"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offerings for issuer retrieved successfully"
+          },
+          "400": {
+            "description": "issuerId missing"
+          },
+          "500": {
+            "description": "Server error retrieving offerings"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/offerings/{offeringId}/publish": {
+      "post": {
+        "tags": [
+          "Issuer"
+        ],
+        "summary": "Publish (activate) an offering",
+        "description": "Marks the offering as active and updates the issuer profile accordingly. Prevents multiple active offerings for the same issuer.",
+        "parameters": [
+          {
+            "name": "offeringId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offering published successfully"
+          },
+          "400": {
+            "description": "Missing offeringId or active offering conflict"
+          },
+          "404": {
+            "description": "Offering not found"
+          },
+          "500": {
+            "description": "Server error while publishing offering"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/offerings/{offeringId}/status": {
+      "patch": {
+        "tags": [
+          "Issuer"
+        ],
+        "summary": "Update offering status",
+        "description": "Updates the offering status (published, active, cancelled, or completed). Ensures only one active offering per issuer.",
+        "parameters": [
+          {
+            "name": "offeringId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "published",
+                    "cancelled",
+                    "active",
+                    "completed"
+                  ],
+                  "example": "active"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Offering status updated successfully"
+          },
+          "400": {
+            "description": "Invalid or duplicate active offering"
+          },
+          "404": {
+            "description": "Offering not found"
+          },
+          "500": {
+            "description": "Server error while updating status"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/offerings/active": {
+      "get": {
+        "tags": [
+          "Issuer"
+        ],
+        "summary": "Retrieve active offering for an issuer",
+        "parameters": [
+          {
+            "name": "issuerId",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "Issuer ID for which to fetch the active offering"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active offering retrieved successfully"
+          },
+          "404": {
+            "description": "No active offering found"
+          },
+          "400": {
+            "description": "Missing issuerId"
+          },
+          "500": {
+            "description": "Server error retrieving active offering"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/explorer/deals/{dealId}": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get deal token explorer data",
+        "description": "Returns comprehensive token information and transaction history for a deal. Includes deal info, participants, transaction summary, and paginated transaction list formatted for frontend display.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 10,
+            "description": "Number of transactions to return (max 100)"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 0,
+            "description": "Pagination offset"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "MINT",
+              "TRANSFER",
+              "BURN"
+            ],
+            "description": "Filter by transaction type"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deal explorer data retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "deal": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "dealTokenID": {
+                      "type": "string",
+                      "example": "DEAL_6789abc..."
+                    },
+                    "tokenSymbol": {
+                      "type": "string",
+                      "example": "TKN789ABC"
+                    },
+                    "totalTokens": {
+                      "type": "integer",
+                      "example": 100000
+                    },
+                    "pricePerToken": {
+                      "type": "number",
+                      "example": 100
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "isTokenized": {
+                      "type": "boolean"
+                    },
+                    "blockchainTxID": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "totalTransactions": {
+                      "type": "integer"
+                    },
+                    "mintCount": {
+                      "type": "integer"
+                    },
+                    "transferCount": {
+                      "type": "integer"
+                    },
+                    "totalMinted": {
+                      "type": "integer"
+                    },
+                    "totalTransferred": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "transactions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "txID": {
+                        "type": "string"
+                      },
+                      "blockchainTxID": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "MINT",
+                          "TRANSFER",
+                          "BURN"
+                        ]
+                      },
+                      "typeLabel": {
+                        "type": "string",
+                        "example": "Token Transfer"
+                      },
+                      "description": {
+                        "type": "string",
+                        "example": "Transferred 100,000 tokens"
+                      },
+                      "amount": {
+                        "type": "integer"
+                      },
+                      "amountFormatted": {
+                        "type": "string",
+                        "example": "100,000"
+                      },
+                      "timestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "relativeTime": {
+                        "type": "string",
+                        "example": "2 hours ago"
+                      },
+                      "status": {
+                        "type": "string",
+                        "example": "confirmed"
+                      }
+                    }
+                  }
+                },
+                "pagination": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Deal not tokenized"
+          },
+          "404": {
+            "description": "Deal not found"
+          },
+          "500": {
+            "description": "Failed to fetch deal explorer data"
+          }
+        }
+      }
+    },
+    "/api/blockchain/explorer/deals/{dealId}/holders": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get token holder balances for a deal",
+        "description": "Retrieves the current token balances for all participants (issuer and allocator) of a tokenized deal.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token holders retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "dealId": {
+                  "type": "string"
+                },
+                "dealTokenID": {
+                  "type": "string",
+                  "example": "DEAL_6789abc..."
+                },
+                "tokenSymbol": {
+                  "type": "string",
+                  "example": "TKN789ABC"
+                },
+                "totalSupply": {
+                  "type": "integer",
+                  "example": 100000
+                },
+                "holders": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "example": "TechCorp Inc"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "issuer",
+                          "allocator"
+                        ]
+                      },
+                      "balance": {
+                        "type": "integer",
+                        "example": 50000
+                      },
+                      "balanceFormatted": {
+                        "type": "string",
+                        "example": "50,000"
+                      },
+                      "percentage": {
+                        "type": "string",
+                        "example": "50.00"
+                      }
+                    }
+                  }
+                },
+                "holderCount": {
+                  "type": "integer",
+                  "example": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Deal not tokenized"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Deal not found"
+          },
+          "500": {
+            "description": "Failed to fetch token holders"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/explorer/transactions/{txId}": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get transaction details",
+        "description": "Retrieves detailed information about a specific transaction by its internal txID or blockchain transaction ID.",
+        "parameters": [
+          {
+            "name": "txId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Transaction ID (internal txID or blockchain txId)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction details retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "transaction": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "txID": {
+                      "type": "string"
+                    },
+                    "blockchainTxID": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "typeLabel": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "deal": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "dealTokenID": {
+                      "type": "string"
+                    },
+                    "tokenSymbol": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transaction not found"
+          },
+          "500": {
+            "description": "Failed to fetch transaction details"
+          }
+        }
+      }
+    },
+    "/api/blockchain/explorer/recent": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get recent transactions across all deals",
+        "description": "Retrieves the most recent blockchain transactions across all tokenized deals. Useful for admin dashboards and activity feeds.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 20,
+            "description": "Number of transactions to return (max 100)"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "MINT",
+              "TRANSFER",
+              "BURN"
+            ],
+            "description": "Filter by transaction type"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent transactions retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "transactions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "txID": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "integer"
+                      },
+                      "tokenSymbol": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "relativeTime": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to fetch recent transactions"
+          }
+        }
+      }
+    },
+    "/api/blockchain/deals/{dealId}/tokenize": {
+      "post": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Tokenize a deal (deal-level)",
+        "description": "Mint tokens for a specific deal. Each deal gets its own unique token. This is the recommended approach over offering-level tokenization.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID to tokenize"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "totalTokens",
+                "pricePerToken"
+              ],
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "example": "DEAL1",
+                  "description": "Token symbol"
+                },
+                "totalTokens": {
+                  "type": "integer",
+                  "example": 100000,
+                  "description": "Total number of tokens to mint"
+                },
+                "pricePerToken": {
+                  "type": "number",
+                  "example": 100,
+                  "description": "Price per token in cents"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deal tokenized successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "dealTokenID": {
+                  "type": "string",
+                  "example": "DEAL_6789abc..."
+                },
+                "txId": {
+                  "type": "string"
+                },
+                "transactionId": {
+                  "type": "string"
+                },
+                "totalTokens": {
+                  "type": "integer"
+                },
+                "symbol": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing required fields or deal already tokenized"
+          },
+          "401": {
+            "description": "Not authorized to tokenize this deal"
+          },
+          "500": {
+            "description": "Tokenization failed"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/deals/{dealId}/balance": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get token balance for a deal",
+        "description": "Retrieves the authenticated user's token balance for a specific tokenized deal.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balance retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "dealId": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "string"
+                },
+                "balance": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Failed to retrieve balance"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/deals/{dealId}/token": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "Get token details for a deal",
+        "description": "Retrieves blockchain token details for a specific tokenized deal.",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The deal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token details retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "dealId": {
+                  "type": "string"
+                },
+                "token": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Token not found for deal"
+          },
+          "500": {
+            "description": "Failed to retrieve token details"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/blockchain/explorer/tokenized-deals": {
+      "get": {
+        "tags": [
+          "Blockchain"
+        ],
+        "summary": "List all tokenized deals",
+        "description": "Returns a list of all tokenized deals with transaction counts. Useful for finding test data and debugging.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 20,
+            "description": "Max results (max 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tokenized deals retrieved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "deals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "dealTokenID": {
+                        "type": "string"
+                      },
+                      "tokenSymbol": {
+                        "type": "string"
+                      },
+                      "totalTokens": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "hasBlockchainTx": {
+                        "type": "boolean"
+                      },
+                      "transactionCount": {
+                        "type": "integer"
+                      },
+                      "issuer": {
+                        "type": "object"
+                      },
+                      "allocator": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "totalTokenizedDeals": {
+                  "type": "integer"
+                },
+                "transactionStats": {
+                  "type": "object",
+                  "example": {
+                    "MINT": 5,
+                    "TRANSFER": 3
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to fetch tokenized deals"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {},
+  "securityDefinitions": {
+    "BearerAuth": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "Enter your JWT token as: **Bearer &lt;token&gt;**"
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
+}

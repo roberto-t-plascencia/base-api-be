@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-backend-sa
+  namespace: dev
+  annotations:
+    azure.workload.identity/client-id: "780aa529-06b6-4caf-9eaf-5fc18158eb92"

@@ -1,0 +1,395 @@
+{
+  "swagger": "2.0",
+    "info": {
+    "version": "1.0.0",
+    "title": "Alpha-Hub API",
+    "description": "Alpha Hub backend functionality will be accessed via this API"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local Development server"
+    },
+    {
+      "url": "http://20.252.102.133:5000",
+      "description": "AKS Dev server"
+    },
+    {
+      "url": "http://20.115.168.32:5000",
+      "description": "AKS QA server"
+    },
+    {
+      "url": "http://20.115.168.120:5000",
+      "description": "AKS Staging server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Portfolio",
+      "description": "Operations related to Portfolio"
+    },
+    {
+      "name": "Auth",
+      "description": "Operations related to Authentication"
+    },
+    {
+      "name": "Profile",
+      "description": "Operations related to Profile"
+    },
+    {
+      "name": "Home",
+      "description": "Operations related to Home"
+    },
+    {
+      "name": "Messaging",
+      "description": "Operations related to Messaging (Sendbird)"
+    }
+  ],
+  "paths": {
+    "/home": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "allocator_id": {
+                  "example": "any"
+                },
+                "investment_type": {
+                  "example": "any"
+                },
+                "geographic_focus": {
+                  "example": "any"
+                },
+                "target_industry": {
+                  "example": "any"
+                },
+                "investment_min_size": {
+                  "example": "any"
+                },
+                "investment_max_size": {
+                  "example": "any"
+                },
+                "employee_min_range": {
+                  "example": "any"
+                },
+                "employee_max_range": {
+                  "example": "any"
+                },
+                "investment_thesis": {
+                  "example": "any"
+                },
+                "preferences": {
+                  "example": "any"
+                },
+                "deal_execution": {
+                  "example": "any"
+                },
+                "investment_timeline": {
+                  "example": "any"
+                },
+                "follow_on_capacity": {
+                  "example": "any"
+                },
+                "value_add_capabilities": {
+                  "example": "any"
+                },
+                "preferred_contact_method": {
+                  "example": "any"
+                },
+                "intro_message_tone": {
+                  "example": "any"
+                },
+                "info_sharing_level": {
+                  "example": "any"
+                },
+                "response_handling": {
+                  "example": "any"
+                },
+                "geographic_exclusion": {
+                  "example": "any"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "tags": [],
+        "description": "Register as a user",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "username": {
+                  "example": "any"
+                },
+                "email": {
+                  "example": "any"
+                },
+                "password": {
+                  "example": "any"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [],
+        "description": "Login to the system with username-password",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "example": "any"
+                },
+                "password": {
+                  "example": "any"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": [],
+        "description": "Logout a user.",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/users/{id}/session": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/messaging/{id}": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "language": "en-US",
+  "disableLogs": false
+}

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alphahub-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alphahub-api
+  template:
+    metadata:
+      labels:
+        app: alphahub-api
+    spec:
+      containers:
+        - name: alphahub-api
+          image: alphahubacr.azurecr.io/alpha-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: NODE_ENV
+              value: "stg"

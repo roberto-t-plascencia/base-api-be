@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: alphahub
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alpha-backend
+  namespace: alphahub
+  labels:
+    app: alpha-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alpha-backend
+  template:
+    metadata:
+      labels:
+        app: alpha-backend
+    spec:
+      imagePullSecrets:
+        - name: acr-auth
+      containers:
+        - name: alpha-backend
+          image: alphahubacr.azurecr.io/alpha-backend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "8080"
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-backend-cosmos-secret
+                  key: MONGO_URI
+          
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alpha-backend-svc
+  namespace: alphahub
+spec:
+  selector:
+    app: alpha-backend
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+
